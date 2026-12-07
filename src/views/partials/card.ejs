@@ -1,0 +1,35 @@
+<li class="tarjeta<%= card.completed ? ' tarjeta--completada' : '' %>" id="tarjeta-<%= card._id %>"
+    data-card="<%= card._id %>"<% if (isOwner) { %> draggable="true"<% } %>>
+  <div class="tarjeta__cabecera">
+    <form method="post" action="/projects/<%= project._id %>/cards/<%= card._id %>/complete" data-ajax="complete">
+      <input type="hidden" name="completed" value="<%= card.completed ? 'false' : 'true' %>">
+      <button class="tarjeta__check" type="submit" aria-pressed="<%= card.completed %>"
+              aria-label="<%= card.completed ? 'Marcar como pendiente' : 'Marcar como completada' %>"
+              title="<%= card.completed ? 'Marcar como pendiente' : 'Marcar como completada' %>"></button>
+    </form>
+    <h3 class="tarjeta__titulo">
+      <a class="tarjeta__enlace" draggable="false" href="/projects/<%= project._id %>/cards/<%= card._id %>"
+         title="Ver detalle y minitareas"><%= card.title %></a>
+    </h3>
+  </div>
+
+  <% if (card.description) { %>
+    <p class="tarjeta__descripcion"><%= card.description %></p>
+  <% } %>
+
+  <%- include('progress', { card: card }) %>
+
+  <% if (isOwner) { %>
+    <div class="tarjeta__acciones">
+      <form method="post" action="/projects/<%= project._id %>/cards/<%= card._id %>/delete" data-ajax="delete">
+        <button class="tarjeta__borrar" type="submit" aria-label="Eliminar «<%= card.title %>»" title="Eliminar"
+                data-confirm="¿Eliminar la tarjeta «<%= card.title %>»? Esta acción no se puede deshacer.">
+          <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  <% } %>
+</li>

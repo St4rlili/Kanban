@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: 'Error' }) %>
+
+<main class="pagina-inicio">
+  <section class="hero">
+    <%- include('partials/logo', { clase: 'hero__logo' }) %>
+    <h1 class="hero__titulo">Vaya…</h1>
+    <p class="hero__texto"><%= message %></p>
+    <div class="hero__acciones">
+      <a class="boton boton--primario" href="/">Volver al inicio</a>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: 'Inicio' }) %>
+
+<main class="pagina-inicio">
+  <section class="hero">
+    <%- include('partials/logo', { clase: 'hero__logo' }) %>
+    <h1 class="hero__titulo">Tablero Kanban</h1>
+    <p class="hero__texto">
+      Organiza tus proyectos en columnas, mueve las tarjetas arrastrándolas y comparte el trabajo con otras personas.
+    </p>
+
+    <ul class="hero__columnas" aria-label="Columnas de cada proyecto">
+      <li class="chip chip--idea">IDEA</li>
+      <li class="chip chip--todo">TO DO</li>
+      <li class="chip chip--doing">DOING</li>
+      <li class="chip chip--done">DONE</li>
+      <li class="chip chip--refactorizacion">REFACTORIZACIÓN</li>
+    </ul>
+
+    <div class="hero__acciones">
+      <a class="boton boton--primario" href="/login">Iniciar sesión</a>
+      <a class="boton boton--secundario" href="/register">Crear cuenta</a>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

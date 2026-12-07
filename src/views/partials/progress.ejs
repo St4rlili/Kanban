@@ -1,0 +1,9 @@
+<% const p = progress(card); %>
+<% if (p.total > 0) { %>
+  <div class="progreso">
+    <span class="progreso__texto">✓ <%= p.done %>/<%= p.total %></span>
+    <div class="progreso__barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= p.percent %>">
+      <div class="progreso__relleno" style="width: <%= p.percent %>%"></div>
+    </div>
+  </div>
+<% } %>

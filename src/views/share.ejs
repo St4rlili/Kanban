@@ -1,0 +1,45 @@
+<%- include('partials/header', { title: 'Compartir ' + project.name }) %>
+
+<main class="pagina-tablero">
+  <div class="barra-tablero">
+    <a class="boton boton--secundario boton--pequeno" href="/projects/<%= project._id %>">← <%= project.name %></a>
+  </div>
+
+  <article class="detalle">
+    <header class="detalle__cabecera">
+      <h1 class="detalle__titulo">Compartir «<%= project.name %>»</h1>
+      <p class="detalle__descripcion">Escribe el nombre de usuario. Recibirá una invitación y, cuando la acepte, podrá ver el proyecto y marcar tarjetas y minitareas como completadas.</p>
+    </header>
+
+    <form class="formulario-subtarea" method="post" action="/projects/<%= project._id %>/share">
+      <input class="entrada" type="text" name="username" maxlength="30" placeholder="Nombre de usuario"
+             aria-label="Nombre de usuario con quien compartir" autocomplete="off" required>
+      <button class="boton boton--primario boton--pequeno" type="submit">Invitar</button>
+    </form>
+
+    <section class="detalle__seccion">
+      <h2 class="detalle__subtitulo">Miembros</h2>
+
+      <% if (members.length) { %>
+        <ul class="subtareas">
+          <% members.forEach(function (member) { %>
+            <li class="subtarea">
+              <span class="miembro">
+                <span class="avatar avatar--c<%= member.username.charCodeAt(0) % 5 %>" aria-hidden="true"><%= member.username.charAt(0).toUpperCase() %></span>
+                <span class="subtarea__titulo"><%= member.username %></span>
+              </span>
+              <form method="post" action="/projects/<%= project._id %>/members/<%= member.id %>/remove">
+                <button class="boton boton--peligro boton--pequeno" type="submit"
+                        data-confirm="¿Quitar a <%= member.username %> del proyecto?" data-confirm-ok="Quitar">Quitar</button>
+              </form>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="detalle__vacio">Todavía no has compartido este proyecto con nadie.</p>
+      <% } %>
+    </section>
+  </article>
+</main>
+
+<%- include('partials/footer') %>

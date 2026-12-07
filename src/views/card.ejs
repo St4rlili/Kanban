@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: card.title }) %>
+
+<main class="pagina-tablero">
+  <div class="barra-tablero">
+    <a class="boton boton--secundario boton--pequeno" href="/projects/<%= project._id %>#tarjeta-<%= card._id %>">← <%= project.name %></a>
+  </div>
+
+  <article class="detalle" id="detalle">
+    <%- include('partials/card-detail') %>
+  </article>
+</main>
+
+<%- include('partials/footer', { scripts: ['card'] }) %>

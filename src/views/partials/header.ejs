@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Tablero Kanban</title>
+  <link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+<% if (user) { %>
+  <header class="cabecera">
+    <a class="cabecera__marca" href="/projects">
+      <%- include('logo', { clase: 'logo' }) %>
+      <span>Tablero Kanban</span>
+    </a>
+    <div class="cabecera__derecha">
+      <span class="cabecera__avatar" aria-hidden="true"><%= user.username.charAt(0).toUpperCase() %></span>
+      <span class="cabecera__usuario"><%= user.username %></span>
+      <form method="post" action="/logout">
+        <button class="boton boton--claro boton--pequeno" type="submit">Salir</button>
+      </form>
+    </div>
+  </header>
+<% } %>
+<% if (flash) { %>
+  <p class="mensaje mensaje--<%= flash.type %> mensaje--flash" role="alert" data-flash="<%= flash.type %>"><%= flash.msg %></p>
+<% } %>

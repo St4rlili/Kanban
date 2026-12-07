@@ -1,0 +1,90 @@
+<%- include('partials/header', { title: project.name }) %>
+
+<main class="pagina-tablero">
+  <div class="barra-tablero">
+    <a class="boton boton--secundario boton--pequeno" href="/projects">← Proyectos</a>
+    <h1 class="barra-tablero__titulo"><%= project.name %></h1>
+    <div class="barra-tablero__acciones">
+      <ul class="avatares" aria-label="Personas con acceso al proyecto">
+        <li class="avatar avatar--propietario" title="<%= ownerName %> (propietario)"><%= ownerName.charAt(0).toUpperCase() %></li>
+        <% members.forEach(function (member) { %>
+          <li class="avatar avatar--c<%= member.username.charCodeAt(0) % 5 %>" title="<%= member.username %>"><%= member.username.charAt(0).toUpperCase() %></li>
+        <% }) %>
+      </ul>
+
+      <% if (isOwner) { %>
+        <a class="boton boton--primario boton--pequeno" href="/projects/<%= project._id %>/share">Compartir</a>
+
+        <details class="menu-proyecto">
+          <summary aria-label="Ajustes del proyecto" title="Ajustes del proyecto">⋯</summary>
+          <div class="menu-proyecto__panel">
+            <form class="menu-proyecto__bloque" method="post" action="/projects/<%= project._id %>/rename" data-ajax="rename">
+              <label class="menu-proyecto__etiqueta" for="nombre-proyecto">Nombre del proyecto</label>
+              <input class="entrada" id="nombre-proyecto" type="text" name="name" maxlength="60"
+                     value="<%= project.name %>" autocomplete="off" required>
+              <button class="boton boton--primario boton--pequeno" type="submit">Guardar nombre</button>
+            </form>
+
+            <div class="menu-proyecto__bloque menu-proyecto__bloque--peligro">
+              <% if (project.isDefault) { %>
+                <p class="menu-proyecto__nota">El proyecto por defecto no se puede eliminar.</p>
+              <% } else { %>
+                <form method="post" action="/projects/<%= project._id %>/delete">
+                  <button class="boton boton--peligro boton--pequeno boton--ancho" type="submit"
+                          data-confirm="¿Eliminar el proyecto «<%= project.name %>»? Se borrarán todas sus tarjetas y minitareas, y las personas con las que lo compartes dejarán de verlo. Esta acción no se puede deshacer."
+                          data-confirm-ok="Eliminar proyecto">Eliminar proyecto</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </details>
+      <% } else { %>
+        <span class="etiqueta etiqueta--suave">Proyecto de <%= ownerName %></span>
+        <form method="post" action="/projects/<%= project._id %>/members/<%= user.id %>/remove">
+          <button class="boton boton--peligro boton--pequeno" type="submit"
+                  data-confirm="¿Salir de este proyecto? Dejarás de verlo en tu lista." data-confirm-ok="Salir">Salir del proyecto</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <section class="tablero" data-project="<%= project._id %>" data-owner="<%= isOwner %>" aria-label="Columnas del proyecto">
+    <% columns.forEach(function (column) { %>
+      <% const cards = cardsByColumn[column.key]; %>
+      <section class="columna<%= cards.length ? '' : ' columna--vacia' %>" id="columna-<%= column.key %>" data-column="<%= column.key %>">
+        <header class="columna__cabecera">
+          <h2 class="columna__titulo"><%= column.name %></h2>
+          <span class="columna__contador"><%= cards.length %></span>
+        </header>
+
+        <ul class="columna__tarjetas">
+          <% cards.forEach(function (card) { %>
+            <%- include('partials/card', { card: card }) %>
+          <% }) %>
+        </ul>
+
+        <% if (isOwner) { %>
+          <details class="anadir-tarjeta">
+            <summary>+ Añadir tarjeta</summary>
+            <form class="formulario-tarjeta" method="post" action="/projects/<%= project._id %>/cards"
+                  data-ajax="create" data-column="<%= column.key %>">
+              <input type="hidden" name="column" value="<%= column.key %>">
+              <input class="entrada" type="text" name="title" maxlength="100" placeholder="Título de la tarjeta"
+                     aria-label="Título de la tarjeta" autocomplete="off" required>
+              <textarea class="entrada" name="description" rows="3" maxlength="1000"
+                        placeholder="Descripción (opcional)" aria-label="Descripción de la tarjeta"></textarea>
+              <button class="boton boton--primario boton--pequeno" type="submit">Añadir</button>
+            </form>
+          </details>
+        <% } %>
+      </section>
+    <% }) %>
+  </section>
+</main>
+
+<dialog class="modal" id="modal-tarjeta" aria-label="Detalle de la tarjeta">
+  <button class="modal__cerrar" type="button" aria-label="Cerrar">✕</button>
+  <div class="detalle" id="detalle"></div>
+</dialog>
+
+<%- include('partials/footer', { scripts: ['board', 'card'] }) %>

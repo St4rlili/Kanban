@@ -1,0 +1,73 @@
+<%- include('partials/header', { title: 'Mis proyectos' }) %>
+
+<main class="contenedor">
+  <header class="pagina-cabecera">
+    <h1 class="pagina-cabecera__titulo">Mis proyectos</h1>
+    <p class="pagina-cabecera__texto">Elige un proyecto o crea uno nuevo.</p>
+  </header>
+
+  <% if (invitations.length) { %>
+    <section class="seccion">
+      <h2 class="seccion__titulo">Invitaciones pendientes</h2>
+      <ul class="invitaciones">
+        <% invitations.forEach(function (invitation) { %>
+          <li class="invitacion">
+            <p class="invitacion__texto">
+              <strong><%= invitation.fromName %></strong> te invita al proyecto <strong>«<%= invitation.projectName %>»</strong>
+            </p>
+            <div class="invitacion__botones">
+              <form method="post" action="/invitations/<%= invitation._id %>/accept">
+                <button class="boton boton--primario boton--pequeno" type="submit">Aceptar</button>
+              </form>
+              <form method="post" action="/invitations/<%= invitation._id %>/reject">
+                <button class="boton boton--secundario boton--pequeno" type="submit">Rechazar</button>
+              </form>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  <% } %>
+
+  <section class="seccion">
+    <ul class="proyectos">
+      <% own.forEach(function (project, index) { %>
+        <li>
+          <a class="proyecto proyecto--c<%= index % 6 %>" href="/projects/<%= project._id %>">
+            <span class="proyecto__inicial" aria-hidden="true"><%= project.name.charAt(0).toUpperCase() %></span>
+            <span class="proyecto__nombre"><%= project.name %></span>
+            <% if (project.isDefault) { %><span class="etiqueta etiqueta--clara">Por defecto</span><% } %>
+          </a>
+        </li>
+      <% }) %>
+
+      <li>
+        <form class="proyecto-nuevo" method="post" action="/projects">
+          <label class="proyecto-nuevo__etiqueta" for="name">Nuevo proyecto</label>
+          <input class="entrada" id="name" name="name" type="text" maxlength="60"
+                 placeholder="Nombre del proyecto" autocomplete="off" required>
+          <button class="boton boton--primario boton--pequeno" type="submit">Crear proyecto</button>
+        </form>
+      </li>
+    </ul>
+  </section>
+
+  <% if (shared.length) { %>
+    <section class="seccion">
+      <h2 class="seccion__titulo">Compartidos conmigo</h2>
+      <ul class="proyectos">
+        <% shared.forEach(function (project, index) { %>
+          <li>
+            <a class="proyecto proyecto--c<%= (index + 3) % 6 %>" href="/projects/<%= project._id %>">
+              <span class="proyecto__inicial" aria-hidden="true"><%= project.name.charAt(0).toUpperCase() %></span>
+              <span class="proyecto__nombre"><%= project.name %></span>
+              <span class="etiqueta etiqueta--clara">de <%= project.ownerName %></span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

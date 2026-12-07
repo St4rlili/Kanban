@@ -1,0 +1,6 @@
+<script src="/js/ui.js"></script>
+<% (typeof scripts !== 'undefined' ? scripts : []).forEach(function (script) { %>
+  <script src="/js/<%= script %>.js"></script>
+<% }) %>
+</body>
+</html>

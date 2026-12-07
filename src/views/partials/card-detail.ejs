@@ -1,0 +1,59 @@
+<% const cardUrl = '/projects/' + project._id + '/cards/' + card._id; %>
+
+<header class="detalle__cabecera">
+  <span class="detalle__columna" data-column="<%= card.column %>"><%= column ? column.name : '' %></span>
+  <h1 class="detalle__titulo"><%= card.title %></h1>
+</header>
+
+<% if (card.description) { %>
+  <p class="detalle__descripcion"><%= card.description %></p>
+<% } %>
+
+<section class="detalle__seccion">
+  <h2 class="detalle__subtitulo">Minitareas</h2>
+  <%- include('progress', { card: card }) %>
+
+  <% if ((card.subtasks || []).length) { %>
+    <ul class="subtareas">
+      <% card.subtasks.forEach(function (subtask) { %>
+        <li class="subtarea<%= subtask.completed ? ' subtarea--completada' : '' %>" data-subtask="<%= subtask._id %>">
+          <form class="subtarea__form" method="post" action="<%= cardUrl %>/subtasks/<%= subtask._id %>/complete"
+                data-ajax="subtask-toggle" data-focus='[data-subtask="<%= subtask._id %>"] .tarjeta__check'>
+            <input type="hidden" name="completed" value="<%= subtask.completed ? 'false' : 'true' %>">
+            <button class="tarjeta__check" type="submit" aria-pressed="<%= subtask.completed %>"
+                    aria-label="<%= subtask.completed ? 'Marcar como pendiente' : 'Marcar como completada' %>"></button>
+            <span class="subtarea__titulo"><%= subtask.title %></span>
+          </form>
+          <% if (isOwner) { %>
+            <form method="post" action="<%= cardUrl %>/subtasks/<%= subtask._id %>/delete" data-ajax="subtask-delete"
+                  data-focus=".formulario-subtarea input">
+              <button class="subtarea__eliminar" type="submit" aria-label="Eliminar la minitarea «<%= subtask.title %>»"
+                      title="Eliminar">✕</button>
+            </form>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="detalle__vacio">Esta tarjeta aún no tiene minitareas.</p>
+  <% } %>
+
+  <% if (isOwner) { %>
+    <form class="formulario-subtarea" method="post" action="<%= cardUrl %>/subtasks" data-ajax="subtask-create"
+          data-focus=".formulario-subtarea input">
+      <input class="entrada" type="text" name="title" maxlength="100" placeholder="Nueva minitarea"
+             aria-label="Título de la nueva minitarea" autocomplete="off" required>
+      <button class="boton boton--primario boton--pequeno" type="submit">Añadir</button>
+    </form>
+  <% } %>
+</section>
+
+<footer class="detalle__pie">
+  <form method="post" action="<%= cardUrl %>/complete" data-ajax="card-complete" data-focus=".detalle__pie button">
+    <input type="hidden" name="view" value="detail">
+    <input type="hidden" name="completed" value="<%= card.completed ? 'false' : 'true' %>">
+    <button class="boton <%= card.completed ? 'boton--secundario' : 'boton--primario' %>" type="submit">
+      <%= card.completed ? 'Reabrir tarjeta' : 'Marcar tarjeta como completada' %>
+    </button>
+  </form>
+</footer>
