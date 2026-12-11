@@ -132,3 +132,27 @@ Todas requieren sesión iniciada, salvo las de inicio, registro y login.
 | POST | `/projects/:id/cards/:cardId/subtasks/:subtaskId/delete` | Eliminar minitarea *(propietario)* |
 | POST | `/invitations/:id/accept` | Aceptar una invitación |
 | POST | `/invitations/:id/reject` | Rechazar una invitación |
+
+## Modelo de datos
+
+![Modelo de datos](img/diagrama-clases-modelo.png)
+
+## Módulos y controladores
+
+![Módulos y controladores](img/diagrama-clases-modulos.png)
+
+## Problemas encontrados y soluciones
+
+Problemas detectados durante el desarrollo, y cómo se resolvieron.
+
+### 1. Permisos comprobados solo en la interfaz
+- **Problema:** ocultar los botones a los miembros no impide hacer la petición a mano.
+- **Solución:** los permisos se comprueban en el servidor (`requireOwner`). Quien no tiene acceso a un proyecto recibe 404, para no revelar que existe, y un miembro que intenta una acción del propietario recibe 403.
+
+### 2. Tarjeta y minitareas podían contradecirse
+- **Problema:** una tarjeta podía figurar como completada con minitareas pendientes, o al revés.
+- **Solución:** reglas de sincronización en `cardController`: completar la tarjeta completa todas sus minitareas, completar todas las minitareas completa la tarjeta, y desmarcar o añadir una minitarea deja la tarjeta pendiente.
+
+### 3. La confirmación de eliminar mostraba el nombre antiguo
+- **Problema:** tras renombrar un proyecto sin recargar la página, la ventana de confirmación de "Eliminar proyecto" seguía nombrando el proyecto con su nombre anterior, porque el mensaje se generó al cargar la página.
+- **Solución:** al renombrar, el mensaje de confirmación se actualiza con el nombre nuevo.
